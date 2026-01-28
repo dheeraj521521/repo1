@@ -1,0 +1,60 @@
+# ==========================================
+# Test PowerShell Script
+# Author: Dheeraj Medavaram
+# Purpose: Basic system check and test output
+# ==========================================
+
+Write-Host "Starting PowerShell Test Script..." -ForegroundColor Green
+Write-Host "----------------------------------"
+
+# Get current date and time
+$Date = Get-Date
+Write-Host "Current Date & Time: $Date"
+
+# Get system information
+$ComputerName = $env:COMPUTERNAME
+$UserName = $env:USERNAME
+$OS = (Get-CimInstance Win32_OperatingSystem).Caption
+
+Write-Host "Computer Name : $ComputerName"
+Write-Host "User Name     : $UserName"
+Write-Host "Operating Sys : $OS"
+
+# Check disk space on C drive
+$Disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"
+
+$FreeGB = [math]::Round($Disk.FreeSpace / 1GB, 2)
+$TotalGB = [math]::Round($Disk.Size / 1GB, 2)
+
+Write-Host "C: Drive Total: $TotalGB GB"
+Write-Host "C: Drive Free : $FreeGB GB"
+
+# Test service status
+$ServiceName = "wuauserv" # Windows Update Service
+$Service = Get-Service -Name $ServiceName
+
+Write-Host "Service ($ServiceName) Status: $($Service.Status)"
+
+# Simple condition check
+if ($FreeGB -lt 10) {
+    Write-Host "WARNING: Low disk space!" -ForegroundColor Red
+}
+else {
+    Write-Host "Disk space is healthy." -ForegroundColor Green
+}
+
+# Write output to log file
+$LogPath = "C:\Temp\TestScript.log"
+
+if (!(Test-Path "C:\Temp")) {
+    New-Item -ItemType Directory -Path "C:\Temp"
+}
+
+"Script executed on $Date" | Out-File -FilePath $LogPath -Append
+"Computer: $ComputerName" | Out-File -FilePath $LogPath -Append
+"Free Disk: $FreeGB GB" | Out-File -FilePath $LogPath -Append
+"Service Status: $($Service.Status)" | Out-File -FilePath $LogPath -Append
+"------------------------" | Out-File -FilePath $LogPath -Append
+
+Write-Host "Log saved to $LogPath"
+Write-Host "Script completed successfully." -ForegroundColor Green
